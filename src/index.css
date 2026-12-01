@@ -1,0 +1,177 @@
+/* Ajustes visuais do protótipo do Figma — o resto é Bootstrap */
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f3f5fb;
+}
+
+/* ---------- Layout ---------- */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background-color: #172b4d;
+}
+
+.sidebar .nav-link {
+  color: #c9d3e6;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.sidebar .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar .nav-link.active {
+  color: #fff;
+  background-color: #24406e;
+}
+
+.sidebar-versao {
+  color: #6d7d99;
+}
+
+.conteudo {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+/* No celular a barra lateral vai para o topo */
+@media (max-width: 767px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .sidebar .nav {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+  }
+  .sidebar-versao {
+    display: none !important;
+  }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #0d6efd;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.contador {
+  font-size: 0.6rem;
+}
+
+/* ---------- Cartões ---------- */
+.cartao {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+}
+
+.indicador {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ---------- Etapas (painel do aluno) ---------- */
+.etapa-circulo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.etapa-concluida {
+  background-color: #198754;
+  color: #fff;
+}
+
+.etapa-atual {
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+.etapa-futura {
+  border: 1px solid #ced4da;
+  color: #495057;
+}
+
+/* ---------- Envio de PDF ---------- */
+.area-upload {
+  border: 2px dashed #9fb3d9;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  background-color: #fbfcff;
+}
+
+/* ---------- Grade de horários (solicitar banca) ---------- */
+.horario {
+  width: 100%;
+  border-radius: 8px;
+  padding: 8px 0;
+  border: 1px solid #c8e3d4;
+  background-color: #d5eadd;
+  color: #14532d;
+}
+
+.horario:hover {
+  filter: brightness(0.95);
+}
+
+.horario.selecionado {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+  color: #fff;
+  font-weight: 600;
+}
+
+.horario:disabled {
+  background-color: #f8f9fa;
+  border-color: #dee2e6;
+  color: #adb5bd;
+  text-decoration: line-through;
+}
+
+/* ---------- Login ---------- */
+.login-banner {
+  background: linear-gradient(135deg, #172b4d 0%, #24539f 60%, #2b5cad 100%);
+  color: #fff;
+}
+
+.login-banner .lista {
+  color: #c9d6f0;
+}
+
+/* ---------- Ata (impressão) ---------- */
+@media print {
+  .sidebar,
+  .navbar,
+  .nao-imprimir {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .cartao {
+    box-shadow: none;
+  }
+}
