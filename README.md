@@ -6,8 +6,7 @@ Sistema de agendamento de banca de TCC e postagem do PDF.
 
 ## Integrantes
 
-- _Nome do(a) aluno(a)_
-- _Nome do(a) aluno(a)_ (se for em dupla)
+- Vinícius Rodrigues Gonçalves Ferreira — matrícula 20241002802820
 
 ## Como executar
 
