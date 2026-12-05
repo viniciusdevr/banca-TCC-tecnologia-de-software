@@ -12,21 +12,40 @@ Sistema de agendamento de banca de TCC e postagem do PDF.
 
 ```bash
 npm install
-npm run api   # terminal 1 — JSON Server em http://localhost:3001
+npm run api   # terminal 1 — JSON Server em http://localhost:3001 (ou npm run api:exemplo)
 npm run dev   # terminal 2 — aplicação em http://localhost:5173
 ```
 
 Para conferir a compilação: `npm run build`.
 
-## Usuários de teste
+## Bancos de dados
+
+- **`db.json`** (usado por `npm run api`): começa vazio, só com a coordenadora. Serve para cadastrar tudo do zero.
+- **`db.exemplo.json`** (usado por `npm run api:exemplo`): já vem com dados de teste para demonstrar todas as telas.
+
+### Começando do zero (`npm run api`)
+
+Entre como **helena@univ.edu.br** (senha **123**) e cadastre nesta ordem:
+
+1. Período letivo
+2. Salas
+3. Cursos
+4. Professores e alunos (todos entram com a senha inicial **123**)
+
+> Alunos e professores também podem se cadastrar sozinhos pelo link **"Cadastre-se"** na tela de login,
+> escolhendo a própria senha (o aluno precisa que já exista pelo menos um curso cadastrado).
+
+Depois, o aluno cadastra o TCC e envia o PDF, o professor aprova e o aluno solicita a banca.
+
+## Usuários de teste do `db.exemplo.json`
 
 Todos com a senha **123**.
 
-| Perfil      | E-mail                 | Situação no db.json                                  |
+| Perfil      | E-mail                 | Situação no db.exemplo.json                          |
 |-------------|------------------------|------------------------------------------------------|
 | Aluno       | mariana@univ.edu.br    | TCC APTO_BANCA (pode solicitar banca)                |
 | Aluno       | joao@univ.edu.br       | TCC AGENDADO, banca CONFIRMADA (aguardando notas)    |
-| Aluno       | beatriz@univ.edu.br    | TCC APROVADO, banca REALIZADA (tem ata)              |
+| Aluno       | beatriz@univ.edu.br    | TCC APROVADO, banca REALIZADA (com nota final)       |
 | Aluno       | lucas@univ.edu.br      | TCC EM_ANDAMENTO, PDF v1 PENDENTE                    |
 | Professor   | carlos@univ.edu.br     | Orientador da Mariana, Beatriz e Lucas               |
 | Professor   | marta@univ.edu.br      | Orientadora do João                                  |
@@ -38,10 +57,9 @@ Todos com a senha **123**.
 ### Roteiro rápido de demonstração
 
 1. **Lucas** envia um PDF → **Carlos** aprova em "PDFs dos orientandos" → TCC do Lucas fica APTO_BANCA.
-2. **Mariana** solicita a banca escolhendo avaliadores, horário livre na grade e sala.
+2. **Mariana** solicita a banca escolhendo avaliadores, data/hora e sala (o sistema não deixa usar uma sala já ocupada).
 3. Os avaliadores aceitam o convite em "Minhas bancas" e **Helena** confirma a banca na "Agenda de bancas".
 4. Na banca do **João** (já confirmada), **Marta**, **Carlos** e **Paulo** registram as notas → o sistema calcula a nota final e o resultado.
-5. A ata pode ser impressa em "Ver ata".
 
 ## Estrutura
 
@@ -50,8 +68,9 @@ src/
 ├── components/  componentes visuais reutilizáveis (não acessam a API)
 ├── models/      interfaces do MER, tipos de união e regras puras (ex.: calcularNotaFinal)
 ├── pages/       telas (uma por rota), chamam os services
+├── routes/      AppRoutes.tsx: todas as rotas do sistema (por perfil)
 ├── services/    funções tipadas de acesso ao JSON Server (api.ts + um service por coleção)
-├── App.tsx      definição das rotas
+├── App.tsx      componente principal, só chama o AppRoutes
 └── main.tsx
 ```
 
@@ -63,6 +82,7 @@ src/
 | RF02 | Manter salas                  | `pages/Salas.tsx`                                        | ✅ |
 | RF03 | Manter períodos letivos       | `pages/Periodos.tsx`                                     | ✅ |
 | RF04 | Manter professores            | `pages/Professores.tsx`                                  | ✅ |
+| —    | Cadastro de cursos e alunos   | `pages/Cursos.tsx`, `pages/Alunos.tsx`                   | ✅ |
 | RF05 | Cadastrar TCC                 | `pages/CadastroTcc.tsx`                                  | ✅ |
 | RF06 | Enviar PDF                    | `pages/EnvioPdf.tsx`                                     | ✅ |
 | RF07 | Validar arquivo (PDF ≤ 20 MB) | `models/ArquivoTcc.ts` → `validarArquivoPdf`             | ✅ |
@@ -73,10 +93,6 @@ src/
 | RF12 | Agenda de bancas              | `pages/AgendaBancas.tsx`                                 | ✅ |
 | RF13 | Registrar avaliação           | `pages/AvaliacaoBanca.tsx`                               | ✅ |
 | RF14 | Calcular resultado            | `models/Avaliacao.ts` → `calcularNotaFinal`, `calcularResultado` | ✅ |
-| RF15 | Disponibilidade do professor  | `pages/Disponibilidades.tsx` + grade em `SolicitarBanca` | ✅ (bônus) |
-| RF16 | Gerar ata                     | `pages/AtaBanca.tsx`                                     | ✅ (bônus) |
-| RF17 | Notificações                  | `pages/Notificacoes.tsx` + contador no `Navbar`          | ✅ (bônus) |
-| RF18 | Painel inicial                | `PainelAluno`, `PainelProfessor`, `PainelCoordenador`    | ✅ (bônus) |
 
 ## Observações e simplificações
 
@@ -89,7 +105,7 @@ src/
   Como o JSON Server pluraliza em inglês (`professor` → `professors`), os professores são buscados à parte
   em vez de usar `_expand=professor`.
 - O JSON Server 0.17 apaga em cascata os registros ligados; por isso o sistema não deixa excluir salas,
-  períodos ou professores que já estão em uso.
+  períodos, professores, cursos ou alunos que já estão em uso.
 - O script `api` roda `json-server db.json --port 3001` **sem** `--watch`: no Windows o `--watch` detecta as
   próprias gravações do JSON Server e reinicia o servidor no meio das requisições (erro "connection refused").
   Sem ele, os dados continuam sendo salvos no `db.json` normalmente.

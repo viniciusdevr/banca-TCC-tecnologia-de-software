@@ -97,10 +97,14 @@ export const CadastroTcc = () => {
         await tccService.atualizar(tccExistente.id, dados);
       } else {
         const periodo = await periodoService.buscarAtual();
+        if (!periodo) {
+          setErro('Nenhum período letivo cadastrado. Peça à coordenação para cadastrar o período.');
+          return;
+        }
         await tccService.criar({
           ...dados,
           alunoId: aluno.id,
-          periodoId: periodo ? periodo.id : 1,
+          periodoId: periodo.id,
           status: 'EM_ANDAMENTO',
           criadoEm: agoraIso(),
         });

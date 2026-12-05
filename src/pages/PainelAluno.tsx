@@ -5,7 +5,6 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Spinner } from '../components/Spinner';
-import { Stepper } from '../components/Stepper';
 import { authService } from '../services/authService';
 import { alunoService } from '../services/alunoService';
 import { tccService } from '../services/tccService';
@@ -13,27 +12,14 @@ import { arquivoService } from '../services/arquivoService';
 import { bancaService } from '../services/bancaService';
 import { periodoService } from '../services/periodoService';
 import { professorService } from '../services/professorService';
-import { notificacaoService } from '../services/notificacaoService';
 import { formatarData, formatarDataHora, formatarNota } from '../models/Formatacao';
 import type { Tcc } from '../models/Tcc';
 import type { ArquivoTcc } from '../models/ArquivoTcc';
 import type { Banca } from '../models/Banca';
 import type { PeriodoLetivo } from '../models/PeriodoLetivo';
 import type { Professor } from '../models/Professor';
-import type { Notificacao } from '../models/Notificacao';
 
-const ETAPAS = ['TCC cadastrado', 'PDF pré-banca aprovado', 'Solicitar banca', 'Defesa', 'Versão final'];
-
-// Em qual etapa o aluno está, de acordo com o status do TCC
-function etapaAtual(tcc: Tcc): number {
-  if (tcc.status === 'EM_ANDAMENTO') return 1;
-  if (tcc.status === 'APTO_BANCA') return 2;
-  if (tcc.status === 'AGENDADO') return 3;
-  if (tcc.status === 'CONCLUIDO') return 5;
-  return 4; // APROVADO, APROVADO_COM_RESSALVAS ou REPROVADO
-}
-
-// RF18 — Painel do aluno
+// Página inicial do aluno
 export const PainelAluno = () => {
   const usuario = authService.usuarioLogado()!;
   const navigate = useNavigate();
@@ -44,14 +30,11 @@ export const PainelAluno = () => {
   const [banca, setBanca] = useState<Banca | null>(null);
   const [periodo, setPeriodo] = useState<PeriodoLetivo | null>(null);
   const [professores, setProfessores] = useState<Professor[]>([]);
-  const [notificacoes, setNotificacoes] = useState<Notificacao[]>([]);
 
   const carregar = async () => {
     try {
       setPeriodo(await periodoService.buscarAtual());
       setProfessores(await professorService.listar());
-      const notificacoesDoUsuario = await notificacaoService.listarPorUsuario(usuario.id);
-      setNotificacoes(notificacoesDoUsuario.slice(0, 3));
 
       const aluno = await alunoService.buscarPorUsuario(usuario.id);
       if (!aluno) return;
@@ -115,8 +98,6 @@ export const PainelAluno = () => {
               </div>
               <Badge>{tcc.status}</Badge>
             </div>
-            <hr />
-            <Stepper etapas={ETAPAS} atual={etapaAtual(tcc)} />
           </Card>
 
           <div className="row g-4 mb-4">
@@ -160,27 +141,12 @@ export const PainelAluno = () => {
               <p className="mb-2">
                 Nota final: <strong>{formatarNota(banca.notaFinal)}</strong> — <Badge>{banca.resultado}</Badge>
               </p>
-              {banca.prazoCorrecoes && <p className="mb-2">Prazo para correções: {formatarData(banca.prazoCorrecoes)}</p>}
-              <Link to={`/bancas/${banca.id}/ata`}>Ver ata da banca</Link>
+              {banca.prazoCorrecoes && <p className="mb-0">Prazo para correções: {formatarData(banca.prazoCorrecoes)}</p>}
             </Card>
           )}
         </>
       )}
 
-      <Card title="Notificações recentes">
-        {notificacoes.length === 0 && <p className="text-muted mb-0">Nenhuma notificação.</p>}
-        <ul className="list-group list-group-flush">
-          {notificacoes.map((n) => (
-            <li key={n.id} className="list-group-item d-flex justify-content-between px-0">
-              <span>
-                <i className={`bi ${n.tipo === 'ENVIO_ARQUIVO' ? 'bi-check-circle text-success' : 'bi-calendar-event text-primary'} me-2`}></i>
-                {n.mensagem}
-              </span>
-              <small className="text-muted text-nowrap ms-3">{formatarDataHora(n.enviadaEm)}</small>
-            </li>
-          ))}
-        </ul>
-      </Card>
     </>
   );
 };

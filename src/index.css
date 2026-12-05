@@ -33,10 +33,6 @@ body {
   background-color: #24406e;
 }
 
-.sidebar-versao {
-  color: #6d7d99;
-}
-
 .conteudo {
   flex-grow: 1;
   min-width: 0;
@@ -53,9 +49,6 @@ body {
   .sidebar .nav {
     flex-direction: row !important;
     flex-wrap: wrap;
-  }
-  .sidebar-versao {
-    display: none !important;
   }
 }
 
@@ -88,69 +81,6 @@ body {
   line-height: 1.2;
 }
 
-/* ---------- Etapas (painel do aluno) ---------- */
-.etapa-circulo {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-}
-
-.etapa-concluida {
-  background-color: #198754;
-  color: #fff;
-}
-
-.etapa-atual {
-  background-color: #0d6efd;
-  color: #fff;
-}
-
-.etapa-futura {
-  border: 1px solid #ced4da;
-  color: #495057;
-}
-
-/* ---------- Envio de PDF ---------- */
-.area-upload {
-  border: 2px dashed #9fb3d9;
-  border-radius: 12px;
-  padding: 24px;
-  text-align: center;
-  background-color: #fbfcff;
-}
-
-/* ---------- Grade de horários (solicitar banca) ---------- */
-.horario {
-  width: 100%;
-  border-radius: 8px;
-  padding: 8px 0;
-  border: 1px solid #c8e3d4;
-  background-color: #d5eadd;
-  color: #14532d;
-}
-
-.horario:hover {
-  filter: brightness(0.95);
-}
-
-.horario.selecionado {
-  background-color: #0d6efd;
-  border-color: #0d6efd;
-  color: #fff;
-  font-weight: 600;
-}
-
-.horario:disabled {
-  background-color: #f8f9fa;
-  border-color: #dee2e6;
-  color: #adb5bd;
-  text-decoration: line-through;
-}
-
 /* ---------- Login ---------- */
 .login-banner {
   background: linear-gradient(135deg, #172b4d 0%, #24539f 60%, #2b5cad 100%);
@@ -161,17 +91,3 @@ body {
   color: #c9d6f0;
 }
 
-/* ---------- Ata (impressão) ---------- */
-@media print {
-  .sidebar,
-  .navbar,
-  .nao-imprimir {
-    display: none !important;
-  }
-  body {
-    background: #fff;
-  }
-  .cartao {
-    box-shadow: none;
-  }
-}

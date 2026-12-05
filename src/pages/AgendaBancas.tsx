@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -14,20 +13,17 @@ import { alunoService } from '../services/alunoService';
 import { professorService } from '../services/professorService';
 import { salaService } from '../services/salaService';
 import { tccService } from '../services/tccService';
-import { notificacaoService } from '../services/notificacaoService';
 import { buscarConflitoDeSala } from '../models/Banca';
-import { formatarDataHora } from '../models/Formatacao';
+import { formatarDataHora, formatarNota } from '../models/Formatacao';
 import type { Aluno } from '../models/Aluno';
 import type { Banca, StatusBanca } from '../models/Banca';
 import type { Professor } from '../models/Professor';
 import type { Sala } from '../models/Sala';
-import type { TipoNotificacao } from '../models/Notificacao';
 
 const OPCOES_STATUS = ['SOLICITADA', 'CONFIRMADA', 'REAGENDADA', 'REALIZADA', 'CANCELADA'].map((s) => ({ value: s, label: s }));
 
 // RF12 — Agenda de bancas (confirmar, reagendar e cancelar)
 export const AgendaBancas = () => {
-  const navigate = useNavigate();
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
@@ -70,27 +66,15 @@ export const AgendaBancas = () => {
     return p && p.usuario ? p.usuario.nome : '-';
   };
 
-  // Envia a mesma notificação para o aluno e para todos os membros da banca
-  const notificarEnvolvidos = async (b: Banca, tipo: TipoNotificacao, mensagem: string) => {
-    const aluno = alunos.find((a) => b.tcc && a.id === b.tcc.alunoId);
-    if (aluno) await notificacaoService.enviar(aluno.usuarioId, tipo, mensagem, b.id);
-    for (const membro of b.membrosBanca || []) {
-      const p = professores.find((x) => x.id === membro.professorId);
-      if (p) await notificacaoService.enviar(p.usuarioId, tipo, mensagem, b.id);
-    }
-  };
-
   const mudarStatus = async (b: Banca, status: StatusBanca) => {
     try {
       await bancaService.atualizar(b.id, { status });
       if (status === 'CONFIRMADA') {
-        await notificarEnvolvidos(b, 'AGENDAMENTO', `Banca confirmada para ${formatarDataHora(b.dataHoraInicio)}.`);
         setSucesso('Banca confirmada.');
       }
       if (status === 'CANCELADA') {
         // o aluno pode solicitar outra banca
         await tccService.atualizar(b.tccId, { status: 'APTO_BANCA' });
-        await notificarEnvolvidos(b, 'AGENDAMENTO', `A banca de ${formatarDataHora(b.dataHoraInicio)} foi cancelada pela coordenação.`);
         setSucesso('Banca cancelada.');
       }
       await carregar();
@@ -133,7 +117,6 @@ export const AgendaBancas = () => {
         salaId: precisaSala ? Number(novaSalaId) : null,
         status: 'REAGENDADA',
       });
-      await notificarEnvolvidos(reagendando, 'AGENDAMENTO', `Banca reagendada para ${formatarDataHora(dataHoraIso)}.`);
       setSucesso('Banca reagendada. Confirme-a quando estiver tudo certo.');
       setReagendando(null);
       await carregar();
@@ -198,8 +181,8 @@ export const AgendaBancas = () => {
                   <Button size="sm" variant="outline-danger" onClick={() => cancelar(b)}>Cancelar</Button>
                 </>
               )}
-              {b.status === 'REALIZADA' && (
-                <Button size="sm" variant="outline-secondary" onClick={() => navigate(`/bancas/${b.id}/ata`)}>Ata</Button>
+              {b.status === 'REALIZADA' && b.notaFinal !== undefined && (
+                <small>Nota {formatarNota(b.notaFinal)}<br />{b.resultado}</small>
               )}
             </div>
           )}

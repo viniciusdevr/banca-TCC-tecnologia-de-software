@@ -11,7 +11,6 @@ import { professorService } from '../services/professorService';
 import { membroBancaService } from '../services/membroBancaService';
 import { tccService } from '../services/tccService';
 import { alunoService } from '../services/alunoService';
-import { notificacaoService } from '../services/notificacaoService';
 import { agoraIso, formatarDataHora } from '../models/Formatacao';
 import type { Aluno } from '../models/Aluno';
 import type { MembroBanca, StatusConvite } from '../models/MembroBanca';
@@ -61,13 +60,6 @@ export const MinhasBancas = () => {
   const responderConvite = async (m: MembroBanca, resposta: StatusConvite) => {
     try {
       await membroBancaService.atualizar(m.id, { statusConvite: resposta, respondidoEm: agoraIso() });
-      // avisa o aluno
-      const tcc = tccDaBanca(m);
-      const aluno = alunos.find((a) => tcc && a.id === tcc.alunoId);
-      if (aluno) {
-        const texto = resposta === 'ACEITO' ? 'aceitou' : 'recusou';
-        await notificacaoService.enviar(aluno.usuarioId, 'CONVITE', `${usuario.nome} ${texto} o convite para a sua banca.`, m.bancaId);
-      }
       setSucesso(resposta === 'ACEITO' ? 'Convite aceito.' : 'Convite recusado.');
       await carregar();
     } catch {
@@ -109,7 +101,7 @@ export const MinhasBancas = () => {
               return <Button size="sm" onClick={() => navigate(`/professor/bancas/${m.bancaId}/avaliar`)}>Avaliar</Button>;
             }
             if (status === 'REALIZADA') {
-              return <Button size="sm" variant="outline-primary" onClick={() => navigate(`/bancas/${m.bancaId}/ata`)}>Ver ata</Button>;
+              return <Button size="sm" variant="outline-primary" onClick={() => navigate(`/professor/bancas/${m.bancaId}/avaliar`)}>Ver notas</Button>;
             }
             return <span className="text-muted small">—</span>;
           }}

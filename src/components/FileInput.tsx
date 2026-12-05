@@ -8,6 +8,7 @@ interface FileInputProps {
   ajuda?: string; // texto pequeno abaixo do campo
 }
 
+// Campo simples para escolher um arquivo
 export const FileInput = ({ label, accept, onChange, error, ajuda }: FileInputProps) => {
   const aoSelecionar = (e: ChangeEvent<HTMLInputElement>) => {
     const arquivos = e.target.files;
@@ -17,19 +18,15 @@ export const FileInput = ({ label, accept, onChange, error, ajuda }: FileInputPr
   return (
     <div className="mb-3">
       <label htmlFor="arquivo" className="form-label">{label}</label>
-      <div className={`area-upload ${error ? 'border-danger' : ''}`}>
-        <i className="bi bi-cloud-arrow-up fs-1 text-primary"></i>
-        <div className="fw-semibold">Selecione o PDF</div>
-        {ajuda && <small className="text-muted d-block mb-2">{ajuda}</small>}
-        <input
-          id="arquivo"
-          type="file"
-          accept={accept}
-          className={`form-control ${error ? 'is-invalid' : ''}`}
-          onChange={aoSelecionar}
-        />
-        {error && <div className="invalid-feedback">{error}</div>}
-      </div>
+      <input
+        id="arquivo"
+        type="file"
+        accept={accept}
+        className={`form-control ${error ? 'is-invalid' : ''}`}
+        onChange={aoSelecionar}
+      />
+      {error && <div className="invalid-feedback">{error}</div>}
+      {ajuda && <small className="text-muted">{ajuda}</small>}
     </div>
   );
 };

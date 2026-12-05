@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
@@ -35,8 +35,8 @@ export const Login = () => {
       }
       // redireciona conforme o perfil
       if (usuario.perfil === 'ALUNO') navigate('/aluno');
-      else if (usuario.perfil === 'PROFESSOR') navigate('/professor');
-      else navigate('/coordenador');
+      else if (usuario.perfil === 'PROFESSOR') navigate('/professor/arquivos');
+      else navigate('/coordenador/bancas');
     } catch {
       setMensagemErro('Não foi possível conectar à API. Verifique se o "npm run api" está rodando.');
     } finally {
@@ -58,7 +58,7 @@ export const Login = () => {
             <ul className="list-unstyled lista">
               <li className="mb-2"><i className="bi bi-check-circle me-2"></i>Envio versionado do PDF</li>
               <li className="mb-2"><i className="bi bi-check-circle me-2"></i>Agendamento com checagem de conflitos</li>
-              <li className="mb-2"><i className="bi bi-check-circle me-2"></i>Avaliação e ata digitais</li>
+              <li className="mb-2"><i className="bi bi-check-circle me-2"></i>Avaliação da banca e nota final</li>
             </ul>
           </div>
         </div>
@@ -79,10 +79,9 @@ export const Login = () => {
               {carregando ? 'Entrando...' : 'Entrar'}
             </Button>
 
-            <small className="d-block text-muted mt-4">
-              Usuários de teste (senha 123): mariana@univ.edu.br (aluno), carlos@univ.edu.br (professor),
-              helena@univ.edu.br (coordenador).
-            </small>
+            <p className="text-center mt-3 mb-0">
+              Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+            </p>
           </form>
         </div>
       </div>

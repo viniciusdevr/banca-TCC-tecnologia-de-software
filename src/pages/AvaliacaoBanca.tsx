@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Alert } from '../components/Alert';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -14,8 +14,6 @@ import { bancaService } from '../services/bancaService';
 import { professorService } from '../services/professorService';
 import { avaliacaoService } from '../services/avaliacaoService';
 import { tccService } from '../services/tccService';
-import { alunoService } from '../services/alunoService';
-import { notificacaoService } from '../services/notificacaoService';
 import { calcularNotaFinal, calcularResultado } from '../models/Avaliacao';
 import { agoraIso, formatarDataHora, formatarNota, paraIsoLocal } from '../models/Formatacao';
 import type { Avaliacao } from '../models/Avaliacao';
@@ -118,11 +116,6 @@ export const AvaliacaoBanca = () => {
         await bancaService.atualizar(banca.id, { status: 'REALIZADA', notaFinal, resultado, prazoCorrecoes });
         await tccService.atualizar(banca.tccId, { status: resultado });
 
-        const tcc = await tccService.buscarPorId(banca.tccId);
-        const aluno = await alunoService.buscarPorId(tcc.alunoId);
-        await notificacaoService.enviar(aluno.usuarioId, 'RESULTADO',
-          `Resultado da sua banca: ${resultado} (nota ${formatarNota(notaFinal)}).`, banca.id);
-
         setSucesso(`Avaliação registrada. Todos os membros avaliaram: nota final ${formatarNota(notaFinal)} — ${resultado}.`);
         setBanca(await bancaService.buscarPorId(banca.id));
       } else {
@@ -166,9 +159,7 @@ export const AvaliacaoBanca = () => {
             />
             {banca.status === 'REALIZADA' && banca.notaFinal !== undefined && (
               <div className="bg-light rounded p-3">
-                Nota final: <strong>{formatarNota(banca.notaFinal)}</strong> — <Badge>{banca.resultado}</Badge>
-                <Link to={`/bancas/${banca.id}/ata`} className="ms-3">Ver ata</Link>
-              </div>
+                Nota final: <strong>{formatarNota(banca.notaFinal)}</strong> — <Badge>{banca.resultado}</Badge>              </div>
             )}
           </Card>
         </div>

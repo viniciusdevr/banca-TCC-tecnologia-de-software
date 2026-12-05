@@ -7,3 +7,5 @@ export interface Aluno {
   matricula: string;
   usuario?: Usuario; // preenchido com _expand=usuario
 }
+
+export type NovoAluno = Omit<Aluno, 'id' | 'usuario'>;

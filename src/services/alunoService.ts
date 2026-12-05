@@ -1,5 +1,5 @@
 import { request } from './api';
-import type { Aluno } from '../models/Aluno';
+import type { Aluno, NovoAluno } from '../models/Aluno';
 
 export const alunoService = {
   listar: () => request<Aluno[]>('/alunos?_expand=usuario'),
@@ -9,4 +9,9 @@ export const alunoService = {
     const lista = await request<Aluno[]>(`/alunos?usuarioId=${usuarioId}`);
     return lista.length > 0 ? lista[0] : null;
   },
+  criar: (dados: NovoAluno) =>
+    request<Aluno>('/alunos', { method: 'POST', body: JSON.stringify(dados) }),
+  atualizar: (id: number, dados: Partial<Aluno>) =>
+    request<Aluno>(`/alunos/${id}`, { method: 'PATCH', body: JSON.stringify(dados) }),
+  excluir: (id: number) => request<void>(`/alunos/${id}`, { method: 'DELETE' }),
 };

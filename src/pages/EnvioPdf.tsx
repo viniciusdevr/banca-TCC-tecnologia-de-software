@@ -13,9 +13,7 @@ import { authService } from '../services/authService';
 import { alunoService } from '../services/alunoService';
 import { tccService } from '../services/tccService';
 import { arquivoService, calcularHashSha256 } from '../services/arquivoService';
-import { professorService } from '../services/professorService';
-import { notificacaoService } from '../services/notificacaoService';
-import { formatarTamanho, validarArquivoPdf } from '../models/ArquivoTcc';
+import { validarArquivoPdf } from '../models/ArquivoTcc';
 import { agoraIso, formatarDataHora } from '../models/Formatacao';
 import type { ArquivoTcc, TipoArquivo } from '../models/ArquivoTcc';
 import type { Tcc } from '../models/Tcc';
@@ -101,11 +99,6 @@ export const EnvioPdf = () => {
         observacao: observacao.trim(),
       });
 
-      // avisa o orientador
-      const orientador = await professorService.buscarPorId(tcc.orientadorId);
-      await notificacaoService.enviar(orientador.usuarioId, 'ENVIO_ARQUIVO',
-        `${usuario.nome} enviou um novo PDF (v${versao}) para sua avaliação.`);
-
       setSucesso(`PDF enviado com sucesso como versão v${versao}. Aguarde a avaliação do orientador.`);
       setArquivo(null);
       setObservacao('');
@@ -128,71 +121,43 @@ export const EnvioPdf = () => {
     );
   }
 
-  const ultimaAprovada = arquivos.find((a) => a.status === 'APROVADO_ORIENTADOR');
-
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="fw-bold mb-0">Envio do arquivo do TCC</h2>
-        <Link to="/aluno/tcc" className="btn btn-outline-primary btn-sm">Editar dados do TCC</Link>
-      </div>
+      <h2 className="fw-bold mb-1">Envio do arquivo do TCC</h2>
+      <p className="mb-4"><Link to="/aluno/tcc">Editar dados do TCC</Link></p>
 
       {sucesso && <Alert variant="success" onClose={() => setSucesso('')}>{sucesso}</Alert>}
       {erro && <Alert variant="danger" onClose={() => setErro('')}>{erro}</Alert>}
 
-      <div className="row g-4">
-        <div className="col-lg-5">
-          <Card>
-            <Select label="Tipo de envio" name="tipo" value={tipo} options={OPCOES_TIPO}
-              onChange={(v) => setTipo(v as TipoArquivo)} />
+      <Card className="mb-4">
+        <Select label="Tipo de envio" name="tipo" value={tipo} options={OPCOES_TIPO}
+          onChange={(v) => setTipo(v as TipoArquivo)} />
 
-            {/* key muda após o envio para limpar o campo de arquivo */}
-            <FileInput key={arquivos.length} label="Arquivo" accept="application/pdf" onChange={selecionarArquivo}
-              error={erroArquivo} ajuda="somente .pdf · máx. 20 MB" />
+        {/* key muda após o envio para limpar o campo de arquivo */}
+        <FileInput key={arquivos.length} label="Arquivo PDF" accept="application/pdf" onChange={selecionarArquivo}
+          error={erroArquivo} ajuda="Somente .pdf, até 20 MB." />
 
-            {arquivo && !erroArquivo && (
-              <div className="border rounded p-3 mb-3 d-flex align-items-center gap-3">
-                <i className="bi bi-file-earmark-pdf-fill text-danger fs-3"></i>
-                <div>
-                  <div className="fw-semibold">{arquivo.name}</div>
-                  <small className="text-muted">{formatarTamanho(arquivo.size)}</small>
-                </div>
-              </div>
-            )}
+        <TextArea label="Observação para o orientador" name="observacao" rows={2}
+          value={observacao} onChange={setObservacao} />
 
-            <TextArea label="Observação para o orientador" name="observacao" rows={2}
-              value={observacao} onChange={setObservacao} />
+        <Button onClick={enviar} disabled={enviando}>
+          {enviando ? 'Enviando...' : 'Enviar'}
+        </Button>
+      </Card>
 
-            <Button className="w-100" onClick={enviar} disabled={enviando}>
-              {enviando ? 'Enviando...' : 'Enviar arquivo'}
-            </Button>
-          </Card>
-        </div>
-
-        <div className="col-lg-7">
-          <Card title="Histórico de versões">
-            <Table
-              data={arquivos}
-              mensagemVazia="Nenhuma versão enviada ainda."
-              columns={[
-                { titulo: 'Versão', render: (a) => `v${a.versao}` },
-                { titulo: 'Tipo', render: (a) => a.tipo },
-                { titulo: 'Enviado em', render: (a) => formatarDataHora(a.enviadoEm) },
-                { titulo: 'Tamanho', render: (a) => formatarTamanho(a.tamanhoBytes) },
-                { titulo: 'Status', render: (a) => <Badge>{a.status}</Badge> },
-              ]}
-            />
-            {ultimaAprovada && (
-              <div className="border rounded p-2 bg-light small">
-                <i className="bi bi-shield-check me-2"></i>
-                Hash SHA-256 da v{ultimaAprovada.versao}: {ultimaAprovada.hashSha256.substring(0, 4)}...
-                {ultimaAprovada.hashSha256.substring(ultimaAprovada.hashSha256.length - 4)} — este é o arquivo
-                que será avaliado pela banca.
-              </div>
-            )}
-          </Card>
-        </div>
-      </div>
+      <Card title="Histórico de versões">
+        <Table
+          data={arquivos}
+          mensagemVazia="Nenhuma versão enviada ainda."
+          columns={[
+            { titulo: 'Versão', render: (a) => `v${a.versao}` },
+            { titulo: 'Tipo', render: (a) => a.tipo },
+            { titulo: 'Arquivo', render: (a) => a.nomeOriginal },
+            { titulo: 'Enviado em', render: (a) => formatarDataHora(a.enviadoEm) },
+            { titulo: 'Status', render: (a) => <Badge>{a.status}</Badge> },
+          ]}
+        />
+      </Card>
     </>
   );
 };
